@@ -789,9 +789,29 @@ if("serviceWorker" in navigator){
                 serviceWorkerRegistration: registration
             });
 
-            if(token){
-                console.log("TOKEN FCM:", token);
-            }else{
+           
+if(token){
+    const respuesta = await fetch(
+        "https://radio-notificaciones.ydproyectosrz398.workers.dev/register",
+        {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ token: token })
+        }
+    );
+
+    const resultado = await respuesta.json();
+
+    if(!respuesta.ok){
+        throw new Error(resultado.error || "No se pudo registrar el token");
+    }
+
+    console.log("Token registrado en Cloudflare:", resultado);
+}
+
+            else{
                 console.log("No se obtuvo token FCM");
             }
 
