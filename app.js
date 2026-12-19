@@ -450,6 +450,14 @@ const songs = [
         { title: "Bodas del cordero", file: "bodasdelcordero.mp3" },
 
      { title: "Cada que me hablan de ti", file: "cadaquemehablandeti.mp3" },
+
+    { title: "Enseñame", file: "Enséñame.mp3" },
+
+    { title: "Cierra mis labios", file: "cierramislabios.mp3" },
+
+    { title: "Bien sabido", file: "biensabido.mp3" },
+
+    
     
     { title: "Yo te seguire D.A.R", file: "yoteseguire.mp3" }
 
