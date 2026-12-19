@@ -457,7 +457,11 @@ const songs = [
 
     { title: "Bien sabido", file: "biensabido.mp3" },
 
-    
+     { title: "Alabanzas al Señor", file: "alanzasalsenor.mp3" },
+
+     { title: "Jesus vive", file: "jesusvive.mp3" },
+
+     { title: "Noche de paz", file: "nochedepaz.mp3" },
     
     { title: "Yo te seguire D.A.R", file: "yoteseguire.mp3" }
 
