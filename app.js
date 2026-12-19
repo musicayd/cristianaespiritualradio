@@ -462,6 +462,8 @@ const songs = [
      { title: "Jesus vive", file: "jesusvive.mp3" },
 
      { title: "Noche de paz", file: "nochedepaz.mp3" },
+
+    { title: "Noche de paz", file: "paznoche.mp3" },
     
     { title: "Yo te seguire D.A.R", file: "yoteseguire.mp3" }
 
