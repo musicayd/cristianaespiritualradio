@@ -1,4 +1,4 @@
-const CACHE_NAME = "radio-cache-v69";
+const CACHE_NAME = "radio-cache-v70";
 
 /* =========================
    FIREBASE CLOUD MESSAGING
