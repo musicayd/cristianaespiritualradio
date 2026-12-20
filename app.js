@@ -469,6 +469,32 @@ const songs = [
 
 ];
 
+
+/* =========================
+   ORDEN ALFABÉTICO A-Z
+========================= */
+
+const archivosEspeciales = [
+    "AnuncioRadio.mp3",
+    "radioanuncio2.mp3",
+    "Saludo.mp3",
+    "Oracion.mp3"
+];
+
+const cancionesAlfabeticas = songs
+    .map((song, index) => ({ song, index }))
+    .filter(item => !archivosEspeciales.includes(item.song.file))
+    .sort((a, b) =>
+        a.song.title.localeCompare(b.song.title, "es", {
+            sensitivity: "base"
+        })
+    )
+    .map(item => item.index);
+
+let siguientePosicionAlfabetica = 0;
+
+
+
 /* VARIABLES */
 
 let currentSong = 0;
@@ -477,19 +503,32 @@ let currentUser = null;
 
 
 /* =========================
-   INICIO ALEATORIO + GUARDADO
+   INICIO ALFABÉTICO + GUARDADO
 ========================= */
 
 let savedSong = localStorage.getItem("currentSong");
 
-if(savedSong !== null){
-
-    currentSong = parseInt(savedSong);
-
-}else{
-
-    currentSong = Math.floor(Math.random() * songs.length);
+if (
+    savedSong !== null &&
+    Number.isInteger(Number(savedSong)) &&
+    songs[Number(savedSong)]
+) {
+    currentSong = Number(savedSong);
+} else {
+    currentSong = cancionesAlfabeticas[0];
 }
+
+/* PREPARAR SIGUIENTE CANCIÓN */
+
+let posicionActual = cancionesAlfabeticas.indexOf(currentSong);
+
+siguientePosicionAlfabetica =
+    posicionActual >= 0
+        ? (posicionActual + 1) % cancionesAlfabeticas.length
+        : 0;
+
+audio.src = songs[currentSong].file;
+
 
 audio.src = songs[currentSong].file;
 
@@ -593,8 +632,9 @@ setInterval(() => {
 }, 5000);
 
     
+
 /* =========================
-   SHUFFLE + ANUNCIOS
+   ORDEN ALFABÉTICO + ANUNCIOS
 ========================= */
 
 let songsPlayed = 0;
@@ -605,124 +645,133 @@ let songsPlayedForSaludo = 0;
 
 let songsPlayedForOracion = 0;
 
-let playedSongs = [];
+
+/* SIGUIENTE CANCIÓN ALFABÉTICA */
+
+function getNextAlphabeticalSong() {
+
+    const nextSong = cancionesAlfabeticas[
+        siguientePosicionAlfabetica
+    ];
+
+    siguientePosicionAlfabetica =
+        (siguientePosicionAlfabetica + 1) %
+        cancionesAlfabeticas.length;
+
+    return nextSong;
+}
+
+
+/* REPRODUCCIÓN AUTOMÁTICA */
 
 audio.addEventListener("ended", () => {
 
-    console.log("TERMINO LA CANCION");
+    console.log("TERMINÓ LA CANCIÓN");
 
     const currentFile = songs[currentSong].file;
 
-    /* SI TERMINÓ UN ANUNCIO O SALUDO O ORACIÓN */
-    if(
+    /* SI TERMINÓ UN ANUNCIO, SALUDO U ORACIÓN */
+
+    if (
         currentFile === "AnuncioRadio.mp3" ||
         currentFile === "radioanuncio2.mp3" ||
         currentFile === "Saludo.mp3" ||
         currentFile === "Oracion.mp3"
-    ){
+    ) {
 
-        currentSong = getRandomSong();
+        currentSong = getNextAlphabeticalSong();
 
-    }else{
+    } else {
 
-        /* CONTADORES SOLO CUANDO ES MUSICA NORMAL */
+        /* CONTADORES DE MÚSICA NORMAL */
+
         songsPlayed++;
         songsPlayedForAd2++;
         songsPlayedForSaludo++;
         songsPlayedForOracion++;
 
         /* ORACIÓN CADA 15 */
-        if(songsPlayedForOracion >= 15){
+
+        if (songsPlayedForOracion >= 15) {
 
             const oracionIndex = songs.findIndex(
                 s => s.file === "Oracion.mp3"
             );
 
-            if(oracionIndex !== -1){
+            if (oracionIndex !== -1) {
                 currentSong = oracionIndex;
-            }else{
-                currentSong = getRandomSong();
+            } else {
+                currentSong = getNextAlphabeticalSong();
             }
 
             songsPlayedForOracion = 0;
+
         }
 
         /* SALUDO CADA 5 */
-        else if(songsPlayedForSaludo >= 5){
+
+        else if (songsPlayedForSaludo >= 5) {
 
             currentSong = 2;
 
             songsPlayedForSaludo = 0;
+
         }
 
         /* ANUNCIO CADA 10 */
-        else if(songsPlayedForAd2 >= 10){
+
+        else if (songsPlayedForAd2 >= 10) {
 
             currentSong = 1;
 
             songsPlayedForAd2 = 0;
+
         }
 
         /* ANUNCIO CADA 3 */
-        else if(songsPlayed >= 3){
+
+        else if (songsPlayed >= 3) {
 
             currentSong = 0;
 
             songsPlayed = 0;
+
         }
 
-        /* MUSICA NORMAL */
-        else{
+        /* SIGUIENTE CANCIÓN ALFABÉTICA */
 
-            currentSong = getRandomSong();
+        else {
+
+            currentSong = getNextAlphabeticalSong();
+
         }
+
     }
 
+    /* GUARDAR CANCIÓN */
+
     localStorage.setItem("currentSong", currentSong);
+
     localStorage.setItem("currentTime", 0);
 
-    audio.src = songs[currentSong].file;
-audio.currentTime = 0;
-songTitle.innerText = songs[currentSong].title;
+    /* CAMBIAR AUDIO */
 
-cambiarPortada();
+    audio.src = songs[currentSong].file;
+
+    audio.currentTime = 0;
+
+    songTitle.innerText = songs[currentSong].title;
+
+    cambiarPortada();
 
     activarWakeLock();
 
-audio.play();
+    audio.play().catch(error => {
+        console.log("Error reproduciendo siguiente canción:", error);
+    });
+
 });
 
-
-
-
-/* RANDOM SIN REPETIR */
-
-function getRandomSong(){
-
-    console.log("BUSCANDO OTRA CANCION");
-
-
-    /* EVITAR REPETICIONES */
-
-    if(playedSongs.length >= songs.length - 22){
-
-        playedSongs = playedSongs.slice(-20);
-    }
-
-    let randomSong;
-
-    do{
-
-        randomSong = Math.floor(
-            Math.random() * (songs.length - 2)
-        ) + 2;
-
-    }while(playedSongs.includes(randomSong));
-
-    playedSongs.push(randomSong);
-
-    return randomSong;
-}
 
 /* LOGIN GOOGLE */
 
